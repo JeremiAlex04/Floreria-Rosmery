@@ -1,123 +1,117 @@
-# 🌸 Florería Rosmery - App Web
+# Florería Rosmery — Plataforma Web E-Commerce
 
-Aplicación web de comercio electrónico moderna para la **Florería Rosmery**, construida con **Next.js 16**, **TypeScript** y **Tailwind CSS**. Permite a los usuarios explorar un catálogo de arreglos florales, filtrar por categorías y ocasiones, gestionar un carrito de compras y realizar pedidos.
+Aplicación web full stack para la gestión y venta de arreglos florales de **Florería Rosmery**. Integra catálogo filtrable, flujo de compra en 3 pasos, cotizaciones de eventos, panel de usuario y portal administrativo con control de roles y persistencia directa en PostgreSQL.
 
-## 🚀 Características Principales
+## Stack tecnológico
 
-- **Catálogo Interactivo**: Exploración de productos con filtrado por categoría (Aniversario, Bodas, Cumpleaños, etc.) y ocasión.
-- **Búsqueda y Filtros Avanzados**: Buscador en tiempo real, ordenamiento por precio/nombre y rango de precios.
-- **Carrito de Compras**: Gestión de estado global con `CartContext`, persistencia en `localStorage` y cálculo de totales.
-- **Autenticación de Usuarios**: Registro e inicio de sesión con PostgreSQL y sesiones en cookies HTTP-only.
-- **Diseño Responsive**: Interfaz moderna y adaptable a dispositivos móviles utilizando Tailwind CSS.
-- **Performance**: Uso de Server Components y Suspense de Next.js para una carga rápida.
+| Capa | Tecnología | Uso principal |
+| :--- | :--- | :--- |
+| **Frontend** | Next.js 16 (App Router) + React 19 + TypeScript | Vistas públicas, panel de cliente y portal administrativo |
+| **Estilos** | Tailwind CSS v4 + Cormorant Garamond / Plus Jakarta Sans | Sistema visual editorial y diseño responsivo |
+| **Backend** | Next.js Route Handlers (`app/api/*`) | API REST, sesiones HTTP-only, transacciones SQL y subida de comprobantes |
+| **Base de datos** | PostgreSQL (`pg`) | 16 tablas relacionales (catálogo, pedidos, usuarios, CMS y cotizaciones) |
+| **Seguridad** | `bcryptjs` + tokens SHA-256 en cookies `httpOnly` | Autenticación y control de acceso por rol (`user`, `worker`, `admin`) |
 
-## 🛠️ Tecnologías Utilizadas
+## Módulos y roles
 
-- **Frontend Framework**: [Next.js 16](https://nextjs.org/) (App Router)
-- **Lenguaje**: [TypeScript](https://www.typescriptlang.org/)
-- **Estilos**: [Tailwind CSS v4](https://tailwindcss.com/)
-- **Backend / Base de Datos**: PostgreSQL y rutas de servidor de Next.js
-- **Iconos**: [React Icons](https://react-icons.github.io/react-icons/)
-- **Linting**: ESLint
+| Rol | Rutas disponibles | Permisos principales |
+| :--- | :--- | :--- |
+| **Público** | `/`, `/catalogo`, `/colecciones`, `/buscar`, `/eventos`, `/nosotros` | Explorar catálogo con filtros combinables, ver ficha en giro 3D, enviar cotizaciones de eventos |
+| **Cliente (`user`)** | `/Carrito`, `/perfil`, `/rastreo` | Comprar en 3 pasos (Yape, Plin, BCP, Tarjeta demo, Contra Entrega), ver pedidos y comprobantes, editar nombre y contraseña |
+| **Trabajador (`worker`)** | `/admin`, `/admin/pedidos`, `/admin/productos`, `/admin/eventos` | Dashboard operativo, atender pedidos y comprobar vouchers, actualizar stock y gestionar cotizaciones |
+| **Administrador (`admin`)** | Todo `/admin/*` (+ `/usuarios`, `/reportes`, `/contenido`, `/config`) | Gestión completa de catálogo, roles de usuarios, reportes/exportación CSV y contenido dinámico del Home |
 
-## 📂 Estructura del Proyecto
+## Arquitectura del sistema
+
+```mermaid
+flowchart LR
+    U["Cliente / Staff / Admin (Navegador)"] --> UI["Next.js App Router (Vistas React)"]
+    UI --> API["Route Handlers (app/api/*)"]
+    API --> AUTH["Autenticacion y Roles (lib/auth.ts)"]
+    AUTH --> PG[("PostgreSQL (floreriarosmery)")]
+    API --> PG
 ```
+
+## Flujo de compra y persistencia
+
+```mermaid
+sequenceDiagram
+    participant C as "Cliente (Carrito)"
+    participant API as "API Pedidos (/api/orders)"
+    participant DB as "Base de Datos (PostgreSQL)"
+    participant AD as "Admin / Trabajador"
+
+    C->>API: POST pedido + direccion + metodo de pago (+ voucher)
+    API->>DB: BEGIN transaccion (valida stock y precios)
+    DB-->>API: Descuenta stock e inserta orders, order_items y order_vouchers
+    API-->>C: 201 Created (#ID de pedido y estado inicial)
+    AD->>API: PATCH /api/orders (actualiza estado o cancela)
+    API->>DB: Actualiza orders.status (devuelve stock si se cancela)
+    DB-->>AD: Confirmacion actualizada
+```
+
+## Estructura de carpetas
+
+```text
 Floreria-Rosmery-App-Web/
-├── app/                  # Rutas y páginas de la aplicación (App Router)
-│   ├── catalogo/         # Página de catálogo con filtros y búsqueda
-│   ├── carrito/          # Página de resumen de compra
-│   ├── API_Plantas.ts    # Datos estáticos de los productos (Mock Data)
-│   └── ...               # Componentes de página (Home, Login, etc.)
-├── context/              # Contextos de React (Estado Global)
-│   ├── AuthContext.tsx   # Manejo de sesión de cliente
-│   └── CartContext.tsx   # Lógica del carrito de compras
-├── lib/                  # Utilidades y configuraciones
-│   └── db.ts             # Conexión de servidor a PostgreSQL
-├── public/               # Activos estáticos (Imágenes de productos, logos)
-└── ...
+├── app/
+│   ├── api/                 # Endpoints REST (session, profile, home, catalog, orders, events, admin/*)
+│   ├── admin/               # Portal administrativo y de trabajador (dashboard, pedidos, productos, eventos, usuarios, reportes, contenido, config)
+│   ├── Carrito/             # Flujo de compra en 3 pasos y confirmación
+│   ├── catalogo/            # Buscador y filtros combinables conectados a PostgreSQL
+│   ├── colecciones/         # Colecciones por ocasión, destacados y arreglo de la semana
+│   ├── eventos/             # Servicios y formulario de cotización persistido en BD
+│   ├── nosotros/            # Historia y pilares de la florería
+│   ├── perfil/              # Panel de cliente (pedidos, seguimiento, datos y seguridad)
+│   ├── iniciosesion/        # Acceso con retorno automático (?next=)
+│   └── registro/            # Registro de nuevos clientes
+├── context/                 # Estado global de sesión (AuthContext) y carrito (CartContext)
+├── hooks/                   # Caché de productos (useProducts) y animaciones de scroll
+├── lib/                     # Conexión PostgreSQL (db.ts), auth.ts, cliente HTTP y opciones de pedido
+├── postgres/                # Esquema SQL oficial (schema.sql con 16 tablas)
+├── public/img/              # Recursos gráficos y 48 imágenes únicas de productos
+└── scripts/                 # Inicialización (setup-db.mjs) y datos demo (seed-demo.mjs)
 ```
 
-## 🔧 Instalación y Configuración
+## Instalación y ejecución (PowerShell)
 
-Sigue estos pasos para ejecutar el proyecto en tu entorno local:
-
-### 1. Clonar el repositorio
-```bash
-git clone https://github.com/tu-usuario/floreria-rosmery-app-web.git
-cd floreria-rosmery-app-web
-```
-
-### 2. Instalar dependencias
-```bash
+1. **Instalar dependencias:**
+```powershell
 npm install
 ```
 
-### 3. Configurar Variables de Entorno (PostgreSQL Local)
-
-Copia `.env.example` a `.env.local` y ajusta tus credenciales de PostgreSQL local:
+2. **Configurar variables de entorno:** copia `.env.example` a `.env.local` y coloca tu contraseña de PostgreSQL local:
 ```env
 DB_HOST=localhost
-DB_PORT=5433
+DB_PORT=5432
 DB_NAME=floreriarosmery
 DB_USER=postgres
-DB_PASSWORD=postgres
+DB_PASSWORD=tu_password
 JWT_SECRET=floreria-rosmery-local-secret-key
 ```
 
-### 4. Iniciar la Base de Datos y el Servidor (desde la raíz del proyecto)
-
-Todos los comandos pueden ejecutarse directamente desde la raíz (`Floreria-Rosmery-App-Web/`):
-
+3. **Crear la base de datos `floreriarosmery` en PostgreSQL y cargar esquema + datos iniciales:**
 ```powershell
-# 1. Iniciar la instancia local de PostgreSQL (puerto 5433)
-npm run db:start
-
-# 2. Crear o actualizar las tablas desde postgres/schema.sql
 npm run db:setup
-
-# 3. Cargar productos, contenido inicial y usuarios demo
 npm run db:seed
-
-# 4. Iniciar la aplicación Next.js
-npm run dev
 ```
 
-*(Para detener la base de datos local: `npm run db:stop`. Si prefieres usar tu servicio de PostgreSQL en el puerto `5432`, cambia `DB_PORT=5432` y `DB_PASSWORD` en `.env.local` y ejecuta solo `npm run db:setup` y `npm run db:seed`).*
+4. **Ejecutar la aplicación:**
+```powershell
+# Desarrollo
+npm run dev
 
-### 5. Ver en el navegador
+# Producción (navegación instantánea recomendada para demostraciones)
+npm run build
+npm run start
+```
 
-Abre [http://localhost:3000](http://localhost:3000) para ver la aplicación.
+Abrir [http://localhost:3000](http://localhost:3000).
 
-## 📦 Scripts Disponibles (desde la raíz)
+## Usuarios demo
 
-- `npm run db:start` / `npm run db:stop` / `npm run db:status`: Controla la instancia local de PostgreSQL
-- `npm run db:setup`: Aplica el esquema `postgres/schema.sql`
-- `npm run db:seed`: Pobla productos, contenido del Home y usuarios demo
-- `npm run dev`: Inicia el servidor de desarrollo
-- `npm run build`: Compila la aplicación para producción
-- `npm run start`: Inicia el servidor de producción
-- `npm run lint`: Ejecuta el linter para encontrar errores de código
-
-## 🎨 Personalización
-
-### Productos
-
-La tienda consulta los productos en PostgreSQL. En el panel administrativo, **Configuración → Migrar Productos** incorpora los productos iniciales de `app/API_Plantas.ts`. Las siguientes ejecuciones omiten los nombres existentes. El panel de productos permite editar el catálogo.
-
-El carrito acepta comprobantes JPEG, PNG y WebP de hasta 4 MB para Yape, Plin y transferencia BCP. Al confirmar, el cliente encuentra el número y estado en **Mi perfil**. En **Administración → Pedidos**, el personal puede abrir el comprobante y actualizar el estado.
-
-### Estilos
-
-Los estilos globales están definidos en `app/globals.css` y la configuración de Tailwind permite una fácil personalización de la paleta de colores.
-
-## 🤝 Contribución
-
-Las contribuciones son bienvenidas. Por favor, abre un *issue* o envía un *pull request* para mejoras y correcciones.
-
-## 📄 Licencia
-
-Este proyecto está bajo la Licencia MIT.
-
----
-
-⚡ Desarrollado con pasión para **Florería Rosmery**
+| Rol | Correo | Contraseña |
+| :--- | :--- | :--- |
+| **Administrador** | `admin@floreriarosmery.com` | `Admin123!` |
+| **Trabajador** | `trabajador@floreriarosmery.com` | `Trabajador123!` |
+| **Cliente** | `cliente@floreriarosmery.com` | `Cliente123!` |
