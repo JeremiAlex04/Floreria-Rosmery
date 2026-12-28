@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recorrido visual · Florería Rosmery</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; color:#32232a; background:#faf7f4; font:15px system-ui,sans-serif; height:100vh; height:100dvh; display:grid; grid-template-rows:auto minmax(0,1fr) auto }
+header,footer,nav { display:flex; align-items:center; gap:12px }
+header,footer { padding:14px clamp(12px,3vw,52px); justify-content:space-between }
+header { border-bottom:1px solid #eadfdd; background:white }
+h1 { margin:0; font:normal clamp(20px,2.2vw,32px) Georgia,serif; letter-spacing:-.04em }
+h1 em { color:#ab144a }
+button,select { border:1px solid #dfd3d5; color:inherit; background:white; font:600 14px system-ui; border-radius:24px; padding:10px 16px; cursor:pointer }
+button:hover,select:hover { border-color:#ae1549; color:#ae1549 }
+button[aria-pressed=true],#next { background:#a51046; color:white; border-color:#a51046 }
+button:focus-visible,select:focus-visible { outline:3px solid #ea93af; outline-offset:2px }
+main { overflow:auto; margin:14px 2vw 0; display:flex; touch-action:pan-y pinch-zoom }
+img { margin:auto; display:block; max-height:100%; max-width:100%; cursor:zoom-in; box-shadow:0 3px 14px #39222319 }
+main.zoom { touch-action:auto }
+.zoom img { max-height:none; max-width:none; cursor:zoom-out }
+#count { font-variant-numeric:tabular-nums; white-space:nowrap; text-align:center; min-width:65px }
+select { max-width:45vw; text-overflow:ellipsis }
+footer { border-bottom:4px solid #f0d8df; position:relative }
+footer:after { content:""; position:absolute; bottom:-4px; left:0; width:var(--position); height:4px; background:#a51046; transition:width .18s }
+@media(max-width:760px){
+ header,footer,nav { gap:7px }
+ button,select { font-size:13px; padding:10px }
+ footer { flex-direction:column }
+ select { max-width:100%; width:100% }
+ footer nav { justify-content:space-between; width:100% }
+ header { flex-wrap:wrap }
+ main { margin:6px 0 0 }
+}
+@media(prefers-reduced-motion:reduce){footer:after { transition:none }}
+</style>
+<header>
+  <h1>Florería <em>Rosmery</em></h1>
+  <nav aria-label="Vista">
+    <button id="zoom" aria-pressed="false">100 %</button>
+    <button id="full">Pantalla completa</button>
+  </nav>
+</header>
+<main><img id="shot" alt="Inicio" src="pantallas/inicio.webp" draggable="false"></main>
+<footer>
+  <select id="choose" aria-label="Ir a una captura"></select>
+  <nav aria-label="Recorrer las capturas">
+    <button id="prev">← Anterior</button>
+    <span id="count" aria-live="polite"></span>
+    <button id="next">Siguiente →</button>
+  </nav>
+</footer>
+<script>
+const slides = [
+  [
+    "Tienda",
+    "Inicio",
+    "inicio"
+  ],
+  [
+    "Tienda",
+    "Catálogo y filtros",
+    "catalogo"
+  ],
+  [
+    "Tienda",
+    "Colecciones florales",
+    "colecciones"
+  ],
+  [
+    "Tienda",
+    "Resultados de búsqueda",
+    "buscar"
+  ],
+  [
+    "Tienda",
+    "Diseño floral para eventos",
+    "eventos"
+  ],
+  [
+    "Tienda",
+    "Quiénes somos",
+    "nosotros"
+  ],
+  [
+    "Cliente",
+    "Registro de cuenta",
+    "registro"
+  ],
+  [
+    "Cliente",
+    "Inicio de sesión",
+    "acceso"
+  ],
+  [
+    "Cliente",
+    "Compra · Carrito",
+    "carrito"
+  ],
+  [
+    "Cliente",
+    "Compra · Datos de entrega",
+    "entrega"
+  ],
+  [
+    "Cliente",
+    "Compra · Método de pago",
+    "pago"
+  ],
+  [
+    "Cliente",
+    "Perfil e historial de pedidos",
+    "perfil"
+  ],
+  [
+    "Cliente",
+    "Seguimiento de un pedido",
+    "rastreo"
+  ],
+  [
+    "Operaciones",
+    "Panel del trabajador",
+    "trabajador"
+  ],
+  [
+    "Operaciones",
+    "Gestión de pedidos",
+    "pedidos"
+  ],
+  [
+    "Operaciones",
+    "Catálogo de productos",
+    "productos"
+  ],
+  [
+    "Operaciones",
+    "Cotizaciones de eventos",
+    "cotizaciones"
+  ],
+  [
+    "Administración",
+    "Panel de control",
+    "panel"
+  ],
+  [
+    "Administración",
+    "Nuevo producto",
+    "nuevo"
+  ],
+  [
+    "Administración",
+    "Edición de un producto",
+    "editar"
+  ],
+  [
+    "Administración",
+    "Clientes y roles",
+    "usuarios"
+  ],
+  [
+    "Administración",
+    "Reportes y stock",
+    "reportes"
+  ],
+  [
+    "Administración",
+    "Gestión de contenido",
+    "contenido"
+  ],
+  [
+    "Administración",
+    "Configuración del sistema",
+    "configuracion"
+  ]
+];
+const shot = document.querySelector('#shot');
+const viewer = document.querySelector('main');
+const choose = document.querySelector('#choose');
+const zoom = document.querySelector('#zoom');
+const full = document.querySelector('#full');
+let index = 0;
+slides.forEach(([group, title], i) => choose.add(new Option(group + ' · ' + title, i)));
+
+function setZoom(active) {
+  viewer.classList.toggle('zoom', active);
+  zoom.setAttribute('aria-pressed', String(active));
+  zoom.textContent = active ? 'Ajustar' : '100 %';
+  viewer.scrollTo(0, 0);
+}
+
+function show(position) {
+  index = (position + slides.length) % slides.length;
+  const [group, title, key] = slides[index];
+  setZoom(false);
+  shot.alt = group + ' · ' + title;
+  shot.src = 'pantallas/' + key + '.webp';
+  choose.selectedIndex = index;
+  document.querySelector('#count').textContent = (index + 1) + ' / ' + slides.length;
+  document.body.style.setProperty('--position', (index + 1) * 100 / slides.length + '%');
+}
+
+document.querySelector('#prev').onclick = () => show(index - 1);
+document.querySelector('#next').onclick = () => show(index + 1);
+choose.onchange = () => show(choose.selectedIndex);
+zoom.onclick = () => setZoom(!viewer.classList.contains('zoom'));
+shot.onclick = zoom.onclick;
+full.hidden = !document.fullscreenEnabled;
+full.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+document.onfullscreenchange = () => {
+  full.textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
+};
+document.addEventListener('keydown', event => {
+  if (event.target === choose || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'Escape') setZoom(false);
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    show(index + (event.key === 'ArrowRight' ? 1 : -1));
+  }
+});
+let start;
+viewer.addEventListener('touchstart', e => {
+  start = e.touches.length === 1 && !viewer.classList.contains('zoom') ? e.touches[0] : null;
+});
+viewer.addEventListener('touchend', e => {
+  if (!start) return;
+  const dx = e.changedTouches[0].clientX - start.clientX;
+  const dy = e.changedTouches[0].clientY - start.clientY;
+  start = null;
+  if (Math.abs(dx) > Math.max(55, Math.abs(dy)*1.5)) show(index + (dx < 0 ? 1 : -1));
+});
+show(0);
+</script>
+</html>
