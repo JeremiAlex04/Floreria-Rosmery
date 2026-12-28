@@ -1,4 +1,4 @@
-# Florería Rosmery — Plataforma Web E-Commerce
+# ![Florería Rosmery — Tienda en línea y gestión de pedidos](docs/floreria-rosmery.webp)
 
 Aplicación web full stack para la gestión y venta de arreglos florales de **Florería Rosmery**. Integra catálogo filtrable, flujo de compra en 3 pasos, cotizaciones de eventos, panel de usuario y portal administrativo con control de roles y persistencia directa en PostgreSQL.
 
