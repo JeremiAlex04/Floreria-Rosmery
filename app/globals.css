@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+}
+
+:root {
+  --background: #faf9f7;
+  --foreground: #1c1917;
+  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-smooth: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --font-serif-luxury: var(--font-cormorant), Georgia, serif;
+  --font-sans-ui: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: clip;
+  font-size: 16px;
+}
+
+button, a, [role="button"], .tappable {
+  touch-action: manipulation;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans-ui);
+  letter-spacing: -0.008em;
+  line-height: 1.6;
+}
+
+/* Tipografía editorial de alta floristería */
+h1, .display-luxury {
+  font-family: var(--font-serif-luxury);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+  font-weight: 600;
+}
+
+h2, .title-luxury {
+  font-family: var(--font-serif-luxury);
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  text-wrap: balance;
+  font-weight: 600;
+}
+
+h3, .font-editorial {
+  font-family: var(--font-serif-luxury);
+  letter-spacing: -0.01em;
+  line-height: 1.22;
+  text-wrap: balance;
+  font-weight: 600;
+}
+
+p, .text-body {
+  font-family: var(--font-sans-ui);
+  text-wrap: pretty;
+  line-height: 1.65;
+  letter-spacing: -0.005em;
+}
+
+.eyebrow-tag, [data-badge] {
+  font-family: var(--font-sans-ui);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+}
+
+.price-value, .tabular-nums, [data-price] {
+  font-family: var(--font-sans-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+nav a, nav button, button.btn-luxury {
+  font-family: var(--font-sans-ui);
+  letter-spacing: 0.01em;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .nav-material,
+  .mobile-sheet {
+    background-color: #ffffff !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-sheet {
+    transition-duration: 0ms !important;
+  }
+  .carousel-progress-bar {
+    animation: none !important;
+    transform: scaleX(1) !important;
+  }
+}
+
+@keyframes carouselProgressBar {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.carousel-progress-bar {
+  transform-origin: left;
+  animation: carouselProgressBar 5500ms linear forwards;
+  will-change: transform;
+}
+
+.carousel-progress-paused {
+  animation-play-state: paused !important;
+}
