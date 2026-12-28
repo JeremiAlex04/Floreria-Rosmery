@@ -2,6 +2,21 @@
 
 Aplicación web full stack para la gestión y venta de arreglos florales de **Florería Rosmery**. Integra catálogo filtrable, flujo de compra en 3 pasos, cotizaciones de eventos, panel de usuario y portal administrativo con control de roles y persistencia directa en PostgreSQL.
 
+## Recorrido visual
+
+El carrusel muestra las 21 páginas del sistema en 24 capturas con datos de demostración. Incluye los tres pasos de compra y las vistas del panel para trabajadores y administradores.
+
+![Recorrido animado por la tienda, la compra, el seguimiento de pedidos y la administración de Florería Rosmery](docs/recorrido.webp)
+
+Abre una captura para verla a tamaño completo y a tu ritmo.
+
+| Sección | Capturas |
+| :--- | :--- |
+| **Tienda** | [Inicio](docs/pantallas/inicio.webp) · [Catálogo](docs/pantallas/catalogo.webp) · [Colecciones](docs/pantallas/colecciones.webp) · [Búsqueda](docs/pantallas/buscar.webp) · [Eventos](docs/pantallas/eventos.webp) · [Nosotros](docs/pantallas/nosotros.webp) |
+| **Cliente** | [Registro](docs/pantallas/registro.webp) · [Inicio de sesión](docs/pantallas/acceso.webp) · [Carrito](docs/pantallas/carrito.webp) · [Datos de entrega](docs/pantallas/entrega.webp) · [Pago](docs/pantallas/pago.webp) · [Perfil](docs/pantallas/perfil.webp) · [Rastreo](docs/pantallas/rastreo.webp) |
+| **Operaciones** | [Panel del trabajador](docs/pantallas/trabajador.webp) · [Pedidos](docs/pantallas/pedidos.webp) · [Productos](docs/pantallas/productos.webp) · [Cotizaciones](docs/pantallas/cotizaciones.webp) |
+| **Administración** | [Panel de control](docs/pantallas/panel.webp) · [Nuevo producto](docs/pantallas/nuevo.webp) · [Edición de producto](docs/pantallas/editar.webp) · [Usuarios](docs/pantallas/usuarios.webp) · [Reportes](docs/pantallas/reportes.webp) · [Contenido](docs/pantallas/contenido.webp) · [Configuración](docs/pantallas/configuracion.webp) |
+
 ## Stack tecnológico
 
 | Capa | Tecnología | Uso principal |
