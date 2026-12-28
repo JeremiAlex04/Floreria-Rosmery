@@ -4,15 +4,11 @@ Aplicación web full stack para la gestión y venta de arreglos florales de **Fl
 
 ## Recorrido visual
 
-<p align="center">
-  <a href="docs/recorrido/configuracion.md#recorrido-visual"><strong>‹ Anterior</strong></a> &nbsp; · &nbsp;
-  <strong>01 / 24</strong> &nbsp; · &nbsp;
-  <a href="docs/recorrido/catalogo.md#recorrido-visual"><strong>Siguiente ›</strong></a>
-</p>
+[**Abrir la galería interactiva · 24 capturas**](https://jeremialex04.github.io/Floreria-Rosmery/)
 
-<p align="center"><strong>Tienda · Inicio</strong></p>
+Usa las flechas del teclado o desliza el dedo para recorrer las pantallas a tu ritmo. Pulsa **100 %** para ver cada captura en su resolución original.
 
-[![Tienda · Inicio](docs/pantallas/inicio.webp)](docs/pantallas/inicio.webp)
+[![Abrir la galería de Florería Rosmery desde la vista de inicio](docs/pantallas/inicio.webp)](https://jeremialex04.github.io/Floreria-Rosmery/)
 
 ## Stack tecnológico
 
